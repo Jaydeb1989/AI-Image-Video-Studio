@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171e35">
+<title>AI Image & Video Studio</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#0b1020;
+color:white;
+min-height:100vh
+}
+
+header{
+padding:22px 15px;
+text-align:center;
+background:linear-gradient(90deg,#672cff,#00b8ff)
+}
+
+header h1{font-size:27px}
+header p{margin-top:8px;color:#eee}
+
+.container{
+width:95%;
+max-width:1000px;
+margin:25px auto
+}
+
+.card{
+background:#171e35;
+border:1px solid #303b5c;
+border-radius:18px;
+padding:22px;
+margin-bottom:20px
+}
+
+h2{margin-bottom:18px;color:#00d9ff}
+
+label{
+display:block;
+margin:14px 0 8px;
+color:#cbd5ff
+}
+
+input,select,textarea{
+width:100%;
+padding:12px;
+background:#0c1328;
+color:white;
+border:1px solid #445174;
+border-radius:10px;
+font-size:15px
+}
+
+textarea{min-height:120px;resize:vertical}
+
+button{
+border:0;
+padding:13px 15px;
+border-radius:10px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
+color:white
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.auth-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px
+}
+
+.auth-actions,.buttons{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:14px
+}
+
+.auth-actions button,.buttons button{flex:1}
+
+.primary{background:#00a879}
+.secondary{background:#6245e8}
+.danger{background:#a63b58}
+
+.image-btn{
+background:linear-gradient(90deg,#8b35ff,#bd38ff)
+}
+
+.video-btn{
+background:linear-gradient(90deg,#008cff,#00c8ff)
+}
+
+.both-btn{
+background:linear-gradient(90deg,#00b88a,#00e0b2);
+color:#062a24
+}
+
+.account-title{
+font-size:19px;
+font-weight:bold;
+color:#ffe16b;
+margin-top:8px
+}
+
+.small{
+font-size:13px;
+color:#c5d0ee;
+line-height:1.6;
+margin-top:6px
+}
+
+.credit{
+font-size:18px;
+color:#7fffd4;
+font-weight:bold;
+margin-top:8px
+}
+
+.ref-wrap{
+margin-top:14px;
+padding:14px;
+background:#0c1328;
+border:1px dashed #5264a3;
+border-radius:12px
+}
+
+.ref-previews{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-top:10px
+}
+
+.ref-thumb img{
+width:100%;
+height:100px;
+object-fit:cover;
+border-radius:8px
+}
+
+.ref-thumb button{
+width:100%;
+padding:6px;
+margin-top:4px;
+background:#a63b58
+}
+
+.cost-note,.note{
+font-size:12px;
+color:#aeb9d8;
+line-height:1.6;
+margin-top:12px
+}
+
+.plans,.results{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:14px
+}
+
+.plan,.result-box{
+background:#0c1328;
+border:1px solid #39496f;
+border-radius:14px;
+padding:16px;
+min-width:0
+}
+
+.plan h3,.result-box h3{
+color:#00d9ff;
+margin-bottom:10px
+}
+
+.price{
+font-size:25px;
+font-weight:bold;
+margin:8px 0
+}
+
+.plan p{
+color:#b9c4e4;
+font-size:14px;
+line-height:1.6
+}
+
+.plan button{
+width:100%;
+margin-top:12px;
+background:#6245e8
+}
+
+.result-box img,.result-box video{
+width:100%;
+border-radius:10px;
+display:block
+}
+
+.download{
+display:block;
+text-align:center;
+margin-top:10px;
+padding:10px;
+background:#6245e8;
+color:white;
+border-radius:8px;
+text-decoration:none
+}
+
+.empty{
+color:#8993b3;
+text-align:center;
+padding:25px 5px
+}
+
+#status{
+margin-top:15px;
+text-align:center;
+color:#00e5b0;
+line-height:1.6;
+white-space:pre-wrap;
+overflow-wrap:anywhere
+}
+
+#status.error{color:#ff9cae}
+
+.progress{
+height:5px;
+background:#303b5c;
+border-radius:8px;
+overflow:hidden;
+margin-top:12px
+}
+
+.progress span{
+display:block;
+height:100%;
+width:35%;
+background:#00d9ff;
+animation:load 1.1s infinite alternate
+}
+
+@keyframes load{to{width:95%}}
+
+.history-item{
+padding:9px;
+border-bottom:1px solid #303b5c;
+overflow-wrap:anywhere;
+color:#dce4ff;
+font-size:13px
+}
+
+footer{
+text-align:center;
+padding:25px;
+color:#8993b3
+}
+
+[hidden]{display:none!important}
+
+@media(max-width:600px){
+.auth-grid,.plans,.results{grid-template-columns:1fr}
+.buttons{flex-direction:column}
+.card{padding:15px}
+header h1{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>✨ AI Image & Video Studio</h1>
+<p>Create Amazing Images & Videos With AI</p>
+</header>
+
+<div class="container">
+
+<!-- ACCOUNT -->
+
+<div class="card">
+
+<h2>🔐 Your Studio Account</h2>
+
+<div id="authPanel">
+
+<div class="auth-grid">
+
+<div>
+<label for="email">Email</label>
+<input id="email" type="email" placeholder="Enter your email">
+</div>
+
+<div>
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="At least 6 characters">
+</div>
+
+</div>
+
+<div class="auth-actions">
+<button class="primary" id="signupBtn">Create account</button>
+<button class="secondary" id="loginBtn">Login</button>
+</div>
+
+<p class="small">
+Use your existing Studio account.
+</p>
+
+</div>
+
+<div id="signedPanel" hidden>
+
+<div class="account-title" id="userEmail"></div>
+
+<div class="credit" id="creditCount">
+Daily video credits: loading...
+</div>
+
+<p class="small">
+Daily allowance: 100 video credits.
+Image generation uses 0 website credits.
+Credits reset daily; unused credits do not roll over.
+</p>
+
+<button class="danger" style="margin-top:12px" id="logoutBtn">
+Logout
+</button>
+
+</div>
+
+</div>
+
+<!-- AI GENERATOR -->
+
+<div class="card">
+
+<h2>🎨 Create With AI</h2>
+
+<label for="prompt">Enter Your Image / Video Prompt</label>
+
+<textarea id="prompt" placeholder="Describe your imagination..."></textarea>
+
+<!-- REFERENCE PHOTOS -->
+
+<div class="ref-wrap">
+
+<label for="referenceImages">
+🖼 Reference Photos (Choose up to 3)
+</label>
+
+<p class="small">
+Reference photos are sent to your connected AI provider when supported.
+</p>
+
+<input id="referenceImages" type="file" accept="image/*" multiple>
+
+<div id="referencePreviews" class="ref-previews"></div>
+
+<p class="small" id="referenceCount">
+0 of 3 reference photos selected
+</p>
+
+</div>
+
+<!-- ONLY ONE IMAGE MODEL BOX -->
+
+<label for="imageModel">🎨 Image AI Model</label>
+
+<select id="imageModel">
+
+<option value="default">
+Default Image Model
+</option>
+
+<option value="gpt-image-2.5-flare">
+ChatGPT Flare
+</option>
+
+</select>
+
+<!-- VIDEO MODEL -->
+
+<label for="videoModel">🎬 Video AI Model</label>
+
+<select id="videoModel">
+
+<option value="bytedance/seedance-2.0">Seedance 2.0</option>
+
+<option value="kling-4.0">Kling 4.0</option>
+
+<option value="minimax-h3-lite">MiniMax H3 Lite</option>
+
+</select>
+
+<!-- VIDEO DURATION AND CREDITS -->
+
+<label for="videoDuration">⏱ Video Duration & Credits</label>
+
+<select id="videoDuration">
+
+<option value="5">5 Seconds — 5 Credits</option>
+
+<option value="10" selected>10 Seconds — 10 Credits</option>
+
+<option value="15">15 Seconds — 15 Credits</option>
+
+<option value="20">20 Seconds — 20 Credits (Kling 4.0 only)</option>
+
+</select>
+
+<p class="cost-note">
+Image generation = FREE (0 credits).<br>
+5 Seconds = 5 Credits.<br>
+10 Seconds = 10 Credits.<br>
+15 Seconds = 15 Credits.<br>
+20 Seconds = 20 Credits.<br>
+Daily Video Credits = 100.
+</p>
+
+<div class="buttons">
+
+<button class="image-btn" id="imageBtn">
+🖼 Generate Image (FREE)
+</button>
+
+<button class="video-btn" id="videoBtn">
+🎬 Generate Video (Credits)
+</button>
+
+<button class="both-btn" id="bothBtn">
+✨ Generate Both
+</button>
+
+</div>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<div class="progress" id="progress" hidden>
+<span></span>
+</div>
+
+</div>
+
+<!-- SUBSCRIPTION -->
+
+<div class="card">
+
+<h2>👑 Monthly Subscription Plans</h2>
+
+<div class="plans">
+
+<div class="plan">
+
+<h3>⭐ Premium</h3>
+
+<div class="price">₹99 <small>/ month</small></div>
+
+<p>Plan preview. Payment and activation are not connected yet.</p>
+
+<button onclick="planNotice('Premium')">
+Choose Premium
+</button>
+
+</div>
+
+<div class="plan">
+
+<h3>💎 VIP</h3>
+
+<div class="price">₹499 <small>/ month</small></div>
+
+<p>Plan preview. Payment and activation are not connected yet.</p>
+
+<button onclick="planNotice('VIP')">
+Choose VIP
+</button>
+
+</div>
+
+</div>
+
+<p class="note">
+Payment and membership activation are not connected yet.
+</p>
+
+</div>
+
+<!-- RESULTS -->
+
+<div class="card">
+
+<h2>🪄 Generated Results</h2>
+
+<div class="results">
+
+<div class="result-box">
+
+<h3>🖼 AI Image</h3>
+
+<div id="imageResult" class="empty">
+Your image will appear here.
+</div>
+
+</div>
+
+<div class="result-box">
+
+<h3>🎬 AI Video</h3>
+
+<div id="videoResult" class="empty">
+Your video will appear here.
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div class="card">
+
+<h2>🕒 Prompt History</h2>
+
+<div id="history" class="empty">
+No prompts yet.
+</div>
+
+</div>
+
+</div>
+
+<footer>
+AI Image & Video Studio
+</footer>
+
+<script>
+
+// SUPABASE SETTINGS
+
+const SUPABASE_URL = "https://pdsghwseyokocvpuldvj.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_W8mKYvmVtZqQstG8GNZS6w_gpS3U6un";
+
+const DAILY_CREDITS = 100;
+
+const sb = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentCredits = 0;
+let busy = false;
+let referenceFiles = [];
+
+// STATUS
+
+function status(message,isError=false){
+
+$("status").textContent = message;
+
+$("status").classList.toggle("error",isError);
+
+}
+
+// ERROR
+
+function errorText(error){
+
+return error?.message || String(error || "Unknown error");
+
+}
+
+// VIDEO CREDIT CALCULATION
+
+function videoCost(seconds){
+
+return Number(seconds) || 0;
+
+}
+
+// BUSY
+
+function setBusy(value){
+
+busy = value;
+
+["signupBtn","loginBtn","imageBtn","videoBtn","bothBtn"]
+.forEach(id => $(id).disabled = value);
+
+$("progress").hidden = !value;
+
+}
+
+// PROMPT
+
+function getPrompt(){
+
+const prompt = $("prompt").value.trim();
+
+if(!prompt){
+
+throw new Error("Please enter your prompt first.");
+
+}
+
+return prompt;
+
+}
+
+// HISTORY
+
+function addHistory(prompt,kind){
+
+const history = $("history");
+
+if(history.classList.contains("empty")){
+
+history.classList.remove("empty");
+
+history.textContent = "";
+
+}
+
+const item = document.createElement("div");
+
+item.className = "history-item";
+
+item.textContent =
+new Date().toLocaleString() + " · " +
+kind.toUpperCase() + " · " + prompt;
+
+history.prepend(item);
+
+}
+
+// REFERENCE PHOTOS
+
+function renderReferencePreviews(){
+
+const area = $("referencePreviews");
+
+area.replaceChildren();
+
+referenceFiles.forEach((file,index)=>{
+
+const wrap = document.createElement("div");
+
+wrap.className = "ref-thumb";
+
+const img = document.createElement("img");
+
+img.src = URL.createObjectURL(file);
+
+img.alt = "Reference photo " + (index+1);
+
+const remove = document.createElement("button");
+
+remove.type = "button";
+
+remove.textContent = "Remove";
+
+remove.addEventListener("click",()=>{
+
+referenceFiles.splice(index,1);
+
+renderReferencePreviews();
+
+});
+
+wrap.append(img,remove);
+
+area.append(wrap);
+
+});
+
+$("referenceCount").textContent =
+referenceFiles.length + " of 3 reference photos selected";
+
+}
+
+$("referenceImages").addEventListener("change",event=>{
+
+const incoming = Array.from(event.target.files || []);
+
+const combined = [...referenceFiles,...incoming];
+
+referenceFiles = combined.filter((file,index,array)=>
+
+array.findIndex(other=>
+other.name===file.name &&
+other.size===file.size &&
+other.lastModified===file.lastModified
+)===index
+
+).slice(0,3);
+
+event.target.value = "";
+
+renderReferencePreviews();
+
+});
+
+// LOGIN CHECK
+
+async function requireLogin(){
+
+const {data,error} = await sb.auth.getSession();
+
+if(error) throw error;
+
+if(!data.session){
+
+throw new Error("Please create an account or log in first.");
+
+}
+
+currentUser = data.session.user;
+
+}
+
+// REFRESH CREDITS
+
+async function refreshCredits(){
+
+if(!currentUser) return;
+
+const {data,error} = await sb.rpc("get_video_credits");
+
+if(error){
+
+throw new Error("Could not read video credits. " + errorText(error));
+
+}
+
+const value = Array.isArray(data) ? data[0] : data;
+
+const balance = typeof value === "number"
+? value
+: Number(value?.credits_remaining ?? value?.get_video_credits ?? value);
+
+if(!Number.isFinite(balance)){
+
+throw new Error("Unexpected credit balance.");
+
+}
+
+currentCredits = balance;
+
+$("creditCount").textContent =
+"Daily video credits: " + currentCredits + " / " + DAILY_CREDITS;
+
+}
+
+// AUTH PANELS
+
+async function updateAuthPanels(){
+
+$("authPanel").hidden = !!currentUser;
+
+$("signedPanel").hidden = !currentUser;
+
+if(currentUser){
+
+$("userEmail").textContent =
+"Signed in: " + (currentUser.email || "");
+
+await refreshCredits();
+
+}else{
+
+$("creditCount").textContent = "Daily video credits: —";
+
+}
+
+}
+
+// SIGNUP
+
+$("signupBtn").addEventListener("click",async()=>{
+
+try{
+
+const email = $("email").value.trim();
+
+const password = $("password").value;
+
+if(!email || password.length < 6){
+
+throw new Error("Enter valid email and password of at least 6 characters.");
+
+}
+
+setBusy(true);
+
+status("Creating your account...");
+
+const {data,error} = await sb.auth.signUp({
+
+email,
+password
+
+});
+
+if(error) throw error;
+
+if(data.session){
+
+currentUser = data.user;
+
+await updateAuthPanels();
+
+status("Account created successfully.");
+
+}else{
+
+status("Signup submitted. Check your email if confirmation is enabled.");
+
+}
+
+}catch(error){
+
+status("Signup error: " + errorText(error),true);
+
+}finally{
+
+setBusy(false);
+
+}
+
+});
+
+// LOGIN
+
+$("loginBtn").addEventListener("click",async()=>{
+
+try{
+
+const email = $("email").value.trim();
+
+const password = $("password").value;
+
+if(!email || !password){
+
+throw new Error("Enter your email and password.");
+
+}
+
+setBusy(true);
+
+status("Logging in...");
+
+const {data,error} = await sb.auth.signInWithPassword({
+
+email,
+password
+
+});
+
+if(error) throw error;
+
+currentUser = data.user;
+
+await updateAuthPanels();
+
+status("Login successful.");
+
+}catch(error){
+
+status("Login error: " + errorText(error),true);
+
+}finally{
+
+setBusy(false);
+
+}
+
+});
+
+// LOGOUT
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+try{
+
+const {error} = await sb.auth.signOut();
+
+if(error) throw error;
+
+currentUser = null;
+
+await updateAuthPanels();
+
+status("Logged out.");
+
+}catch(error){
+
+status("Logout error: " + errorText(error),true);
+
+}
+
+});
+
+// AI GENERATION
+
+async function callAIGeneration(kind,prompt){
+
+const form = new FormData();
+
+form.append("kind",kind);
+
+form.append("prompt",prompt);
+
+form.append(
+"model",
+kind==="image"
+? $("imageModel").value
+: $("videoModel").value
+);
+
+form.append(
+"duration",
+kind==="video"
+? $("videoDuration").value
+: "0"
+);
+
+referenceFiles.forEach(file=>{
+
+form.append("referencePhotos",file,file.name);
+
+});
+
+const {data,error} = await sb.functions.invoke(
+"generate-media",
+{body:form}
+);
+
+if(error) throw error;
+
+if(data?.error){
+
+throw new Error(data.error);
+
+}
+
+const url = kind==="image"
+? (data?.image_url || data?.url)
+: (data?.video_url || data?.url);
+
+if(!url){
+
+throw new Error("AI provider did not return a media URL.");
+
+}
+
+return {url,data};
+
+}
+
+// SHOW MEDIA
+
+function showMedia(kind,url){
+
+const box = $(
+kind==="image" ? "imageResult" : "videoResult"
+);
+
+box.className = "";
+
+box.replaceChildren();
+
+const media = document.createElement(
+kind==="image" ? "img" : "video"
+);
+
+media.src = url;
+
+media.style.width = "100%";
+
+media.style.borderRadius = "10px";
+
+if(kind==="image"){
+
+media.alt = "Generated AI image";
+
+}else{
+
+media.controls = true;
+
+media.playsInline = true;
+
+}
+
+box.append(media);
+
+const link = document.createElement("a");
+
+link.className = "download";
+
+link.href = url;
+
+link.target = "_blank";
+
+link.rel = "noopener";
+
+link.download = kind==="image"
+? "AI-Image"
+: "AI-Video";
+
+link.textContent =
+"⬇ Open / Download " +
+(kind==="image" ? "AI Image" : "AI Video");
+
+box.append(link);
+
+}
+
+// GENERATE
+
+async function generate(kind){
+
+if(busy) return;
+
+try{
+
+setBusy(true);
+
+const prompt = getPrompt();
+
+await requireLogin();
+
+let seconds = 0;
+let cost = 0;
+
+if(kind==="video" || kind==="both"){
+
+await refreshCredits();
+
+seconds = Number($("videoDuration").value);
+
+if(seconds===20 &&
+$("videoModel").value!=="kling-4.0"){
+
+throw new Error("20 seconds is available with Kling 4.0 only.");
+
+}
+
+cost = videoCost(seconds);
+
+if(!cost){
+
+throw new Error("Invalid video duration.");
+
+}
+
+if(currentCredits < cost){
+
+throw new Error(
+"Not enough daily credits. Required: " +
+cost + "; available: " + currentCredits
+);
+
+}
+
+}
+
+// IMAGE ONLY
+
+if(kind==="image"){
+
+status("Generating image...");
+
+const result = await callAIGeneration("image",prompt);
+
+showMedia("image",result.url);
+
+addHistory(prompt,"image");
+
+status("Image generated successfully. 0 credits used.");
+
+return;
+
+}
+
+// VIDEO ONLY
+
+if(kind==="video"){
+
+status("Generating video. " + cost + " credits will be deducted after success...");
+
+const result = await callAIGeneration("video",prompt);
+
+showMedia("video",result.url);
+
+const {error:creditError} = await sb.rpc(
+"use_video_credit",
+{video_seconds:seconds}
+);
+
+if(creditError){
+
+throw new Error(
+"Video generated but credit deduction failed: " +
+errorText(creditError)
+);
+
+}
+
+await refreshCredits();
+
+addHistory(prompt,"video");
+
+status(
+"Video generated successfully. " +
+cost + " credits used."
+);
+
+return;
+
+}
+
+// GENERATE BOTH
+
+status("Generating image...");
+
+const imageResult = await callAIGeneration("image",prompt);
+
+showMedia("image",imageResult.url);
+
+status("Image ready. Generating video...");
+
+const videoResult = await callAIGeneration("video",prompt);
+
+showMedia("video",videoResult.url);
+
+const {error:creditError} = await sb.rpc(
+"use_video_credit",
+{video_seconds:seconds}
+);
+
+if(creditError){
+
+throw new Error(
+"Both files generated but credit deduction failed: " +
+errorText(creditError)
+);
+
+}
+
+await refreshCredits();
+
+addHistory(prompt,"image + video");
+
+status(
+"Image and video generated successfully. " +
+"Image: FREE. Video: " + cost + " credits used."
+);
+
+}catch(error){
+
+status("Error: " + errorText(error),true);
+
+}finally{
+
+setBusy(false);
+
+}
+
+}
+
+// BUTTON EVENTS
+
+$("imageBtn").addEventListener("click",()=>generate("image"));
+
+$("videoBtn").addEventListener("click",()=>generate("video"));
+
+$("bothBtn").addEventListener("click",()=>generate("both"));
+
+// PLANS
+
+function planNotice(plan){
+
+alert(
+plan + " is a preview only. Payment and membership activation are not connected yet."
+);
+
+}
+
+window.planNotice = planNotice;
+
+// INIT
+
+async function init(){
+
+const {data,error} = await sb.auth.getSession();
+
+if(error){
+
+status("Supabase session error: " + errorText(error),true);
+
+return;
+
+}
+
+currentUser = data.session?.user || null;
+
+try{
+
+await updateAuthPanels();
+
+}catch(error){
+
+status("Account/credit setup error: " + errorText(error),true);
+
+}
+
+sb.auth.onAuthStateChange((_event,session)=>{
+
+currentUser = session?.user || null;
+
+setTimeout(()=>{
+
+updateAuthPanels().catch(error=>
+status("Account update error: " + errorText(error),true)
+);
+
+},0);
+
+});
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
